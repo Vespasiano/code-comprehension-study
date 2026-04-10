@@ -164,7 +164,7 @@ export function FlashPage() {
               }}
             />
           ) : (
-            /* PHASE 1: LIGHT SINGLE VIEW */
+            /* PHASE 1: SINGLE SNIPPET VIEW */
             <div className="p-8 w-full flex items-center justify-center">
               <pre className="m-0">
                 <code
