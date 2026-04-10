@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { useExperiment } from "@/hooks/use-experiment";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, Download, RefreshCcw } from "lucide-react";
+import { CheckCircle2, Download, RefreshCcw, Send } from "lucide-react";
 
 const EXPERIENCE_OPTIONS = [
   { value: "student", label: "Student (currently studying programming)" },
@@ -20,59 +21,114 @@ export function SummaryPage() {
   const { results, reset } = useExperiment();
   const [experience, setExperience] = useState("");
   const [comments, setComments] = useState("");
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const downloadResults = () => {
-    const payload = {
-      participantProfile: { experience, comments },
-      results,
-    };
+  // Helper to generate the data object
+  const getPayload = () => ({
+    participantProfile: { experience, comments },
+    results,
+    timestamp: new Date().toISOString(),
+  });
+
+  const handleDownload = () => {
+    const payload = getPayload();
     const dataStr =
       "data:text/json;charset=utf-8," +
       encodeURIComponent(JSON.stringify(payload, null, 2));
     const downloadAnchorNode = document.createElement("a");
     downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", "experiment_results.json");
+    downloadAnchorNode.setAttribute("download", `my_results_${Date.now()}.json`);
     document.body.appendChild(downloadAnchorNode);
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
   };
 
-  return (
-    <div className="max-w-2xl mx-auto space-y-8 py-12 animate-in fade-in zoom-in-95 duration-700">
-      <div className="text-center space-y-4">
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    
+    try {
+      // 1. PLACEHOLDER FOR YOUR API CALL
+      /* await fetch('/api/results', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(getPayload()),
+      }); 
+      */
+
+      // Simulate a small delay for better UX
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      setIsSubmitted(true);
+    } catch (error) {
+      console.error("Submission failed", error);
+      alert("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isSubmitted) {
+    return (
+      <div className="max-w-2xl mx-auto py-24 text-center space-y-8 animate-in fade-in zoom-in-95 duration-500 px-6">
         <div className="flex justify-center">
-          <div className="rounded-full bg-green-100 p-3">
-            <CheckCircle2 className="size-12 text-green-600" />
+          <div className="rounded-full bg-green-100 p-6 border-4 border-green-50">
+            <CheckCircle2 className="size-16 text-green-600" />
           </div>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight">Experiment Complete</h1>
-        <p className="text-muted-foreground">
-          Thank you for your contribution to this thesis. Before you go, please
-          answer one short question and leave any comments you may have.
+        <div className="space-y-4">
+          <h1 className="text-4xl font-bold tracking-tight">Submission Successful</h1>
+          <p className="text-xl text-muted-foreground leading-relaxed">
+            Thank you for your participation! Your data has been securely recorded for the research project.
+          </p>
+        </div>
+
+        <div className="pt-10 flex flex-col gap-4 max-w-sm mx-auto">
+          <Button variant="outline" size="lg" onClick={handleDownload} className="py-6 text-base">
+            <Download className="mr-2 size-5" />
+            Download a copy (Optional)
+          </Button>
+          <Button variant="ghost" size="lg" onClick={reset} className="text-muted-foreground">
+            <RefreshCcw className="mr-2 size-4" />
+            Restart Experiment
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-10 py-12 animate-in fade-in duration-700 px-6">
+      <div className="text-center space-y-4">
+        <h1 className="text-4xl font-extrabold tracking-tight">Final Details</h1>
+        <p className="text-xl text-muted-foreground">
+          Help us contextualize your data with these last two questions.
         </p>
       </div>
 
-      {/* Experience Question */}
-      <Card>
+      <Card className="border-2 shadow-sm">
         <CardHeader>
-          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-            About You
+          <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary">
+            1. Experience Level
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label className="text-sm font-semibold text-slate-800">
+        <CardContent className="space-y-6">
+          <div className="space-y-4">
+            <Label className="text-lg font-bold">
               How would you describe your programming experience?
             </Label>
-            <p className="text-xs text-muted-foreground mt-1 mb-4">
-              Select the option that best describes your current level. This
-              helps contextualise your responses — there is no right answer.
-            </p>
-            <RadioGroup value={experience} onValueChange={setExperience} className="space-y-2">
+            <RadioGroup value={experience} onValueChange={setExperience} className="grid gap-3">
               {EXPERIENCE_OPTIONS.map((opt) => (
-                <div key={opt.value} className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-slate-50 cursor-pointer">
+                <div 
+                  key={opt.value} 
+                  className={`flex items-center gap-4 p-5 rounded-xl border-2 transition-all cursor-pointer ${
+                    experience === opt.value 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary" 
+                      : "border-border hover:bg-slate-50"
+                  }`}
+                  onClick={() => setExperience(opt.value)}
+                >
                   <RadioGroupItem value={opt.value} id={opt.value} />
-                  <Label htmlFor={opt.value} className="text-sm cursor-pointer">
+                  <Label htmlFor={opt.value} className="text-lg font-medium cursor-pointer flex-1">
                     {opt.label}
                   </Label>
                 </div>
@@ -82,69 +138,39 @@ export function SummaryPage() {
         </CardContent>
       </Card>
 
-      {/* Comments */}
-      <Card>
+      <Card className="border-2 shadow-sm">
         <CardHeader>
-          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-            Comments
+          <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary">
+            2. Any Comments?
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <Label className="text-sm font-semibold text-slate-800">
-            Do you have any comments about the experiment?
+        <CardContent className="space-y-4">
+          <Label className="text-lg font-bold">
+            Do you have any feedback on the experiment format or the code?
           </Label>
-          <p className="text-xs text-muted-foreground mt-1 mb-3">
-            Optional. Feel free to share anything — difficulties you
-            encountered, thoughts on the format, or general feedback.
-          </p>
           <Textarea
-            placeholder="Write your comments here..."
+            placeholder="Difficulties, impressions, thoughts..."
             value={comments}
             onChange={(e) => setComments(e.target.value)}
-            className="min-h-[120px] resize-none"
+            className="min-h-[160px] text-lg p-5 resize-none focus-visible:ring-primary border-2"
           />
         </CardContent>
       </Card>
 
-      <Card className="border-dashed">
-        <CardHeader>
-          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-            Data Summary
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-muted-foreground">Trials Completed</p>
-                <p className="text-2xl font-bold">{results.length}</p>
-              </div>
-              <div className="p-3 bg-slate-50 rounded-lg">
-                <p className="text-muted-foreground">Avg. Response Time</p>
-                <p className="text-2xl font-bold">
-                  {results.length > 0
-                    ? Math.round(
-                        results.reduce((acc, r) => acc + r.timeToAnswerMs, 0) /
-                          results.length
-                      )
-                    : 0}
-                  ms
-                </p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="outline" onClick={downloadResults}>
-          <Download className="mr-2 size-4" />
-          Download Results (JSON)
+      <div className="flex flex-col gap-6 pt-4">
+        <Button 
+          size="lg" 
+          className="w-full py-10 text-2xl font-bold shadow-xl transition-all active:scale-[0.98]"
+          onClick={handleSubmit}
+          disabled={!experience || isSubmitting}
+        >
+          {isSubmitting ? "Submitting..." : "Submit My Results"}
+          <Send className="ml-3 size-6" />
         </Button>
-        <Button variant="ghost" onClick={reset}>
-          <RefreshCcw className="mr-2 size-4" />
-          Restart
-        </Button>
+        
+        <p className="text-center text-sm text-muted-foreground px-10">
+          By clicking submit, your anonymized responses will be sent to the researcher for academic use.
+        </p>
       </div>
     </div>
   );

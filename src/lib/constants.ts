@@ -150,5 +150,5 @@ function getOrderSummary(order) {
   },
 ];
 
-// export const EXPOSURE_TIMES = [null, 1500, 500, 100];
-export const EXPOSURE_TIMES = [null, null, null, null];
+export const EXPOSURE_TIMES = [null, 1500, 500, 100];
+// export const EXPOSURE_TIMES = [null, null, null, null];

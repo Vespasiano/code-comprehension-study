@@ -12,7 +12,7 @@ import "prismjs/components/prism-javascript";
 const BG = "#ffffff";
 const GUTTER_BG = "#f8f9fa";
 const DIVIDER_COLOR = "#d1d5db";
-const GUTTER_TEXT = "#b0b7c3";
+const GUTTER_TEXT = "#303843";
 const WORD_ADDED = "#d4f5e2";
 const WORD_REMOVED = "#fde0e0";
 
@@ -143,15 +143,20 @@ export function FlashPage() {
                   padding: "0 10px",
                   textAlign: "right",
                   userSelect: "none",
-                  fontSize: "11px",
+                  fontSize: "14px",
                   color: GUTTER_TEXT,
                 },
                 content: {
                   width: "50%",
-                  padding: "20px 32px",
+                  padding: "2px 32px",
                 },
+                marker: {
+                width: "25px",         
+                fontSize: "18px",      
+                padding: "0 5px",      
+              },
                 contentText: {
-                  fontSize: "13px",
+                  fontSize: "16px",
                   lineHeight: "22px",
                   fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace",
                   color: "#27272a",
@@ -164,8 +169,8 @@ export function FlashPage() {
               <pre className="m-0">
                 <code
                   style={{
-                    fontSize: "13px",
-                    lineHeight: "22px",
+                    fontSize: "14px",
+                    lineHeight: "28px",
                     fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace",
                     color: "#27272a",
                   }}
@@ -183,7 +188,7 @@ export function FlashPage() {
         {duration === null && isVisible && (
           <button
             onClick={() => setPhase("QUESTIONS")}
-            className="px-8 py-2 border-2 border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-900 hover:text-white transition-all"
+            className="px-8 py-2 border-2 border-slate-900 text-slate-900 text-xl font-bold hover:bg-slate-900 hover:text-white transition-all"
           >
             {isPractice ? "CONTINUE" : "DONE REVIEWING"}
           </button>

@@ -1,13 +1,15 @@
+"use client";
+
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
-import { Card, CardContent } from "@/components/ui/card"
+} from "@/components/ui/accordion";
+import { Card, CardContent } from "@/components/ui/card";
 import { useExperiment } from "@/hooks/use-experiment";
-import { Info } from "lucide-react"
-import { useEffect, useState } from "react";
+import { Info, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "../ui/button";
 
 const steps = [
@@ -16,7 +18,7 @@ const steps = [
     number: "01",
     title: "The Two Phases",
     content:
-      "The experiment has two phases. In trials 1–4 you will see a single code snippet displayed briefly on screen. In trials 5–8 you will see two versions of a snippet side by side — an original and a modified version. Your task in both phases is the same: absorb as much as you can in the time given, then answer a few short questions."
+      "The experiment has two phases. In trials 1–4 you will see a single code snippet displayed briefly on screen. In trials 5–8 you will see two versions of a snippet side by side — an original and a modified version. Your task in both phases is the same: absorb as much as you can in the time given, then answer a few short questions.",
   },
   {
     id: "step-2",
@@ -39,59 +41,75 @@ const steps = [
     content:
       "Before the real experiment begins, you will go through a practice trial so you can get comfortable with the format and timing. You may repeat the practice as many times as you need. When you feel ready, the real experiment starts — 8 trials in total, each preceded by a short countdown.",
   },
-]
+];
 
 export function InstructionsPage() {
-    const setPhase = useExperiment((state) => state.setPhase);
-    
-    const [isFlashing, setIsFlashing] = useState(false);
-    const [countdown, setCountdown] = useState<number | null>(null);
+  const setPhase = useExperiment((state) => state.setPhase);
 
-    useEffect(() => {
-        if (countdown === null) return;
+  // Track progress: Step 1 is open by default.
+  const [openedSteps, setOpenedSteps] = useState<Set<string>>(new Set(["step-1"]));
+  
+  const allStepsRead = openedSteps.size === steps.length;
 
-        if (countdown > 0) {
-            const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-            return () => clearTimeout(timer);
-        } else {
-            setCountdown(null);
-            setIsFlashing(true);
-            setTimeout(() => setIsFlashing(false), 100);
-            }
-    }, [countdown]);
+  const handleStepChange = (value: string) => {
+    if (value) {
+      setOpenedSteps((prev) => new Set(prev).add(value));
+    }
+  };
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="mb-10">
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground text-balance">
+    <div className="max-w-4xl mx-auto px-6">
+      <div className="mb-12">
+        <h2 className="text-3xl font-bold tracking-tight text-foreground text-balance">
           How to Complete This Experiment
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xl">
-          Follow each step below sequentially. Expand any step for a detailed
-          explanation of what to do.
+        
+        <div className="mt-6 p-6 rounded-lg border border-border bg-slate-50/50 italic">
+          <p className="text-base text-foreground leading-relaxed">
+            This study investigates the <strong>cognitive shortcuts</strong> developers use to form rapid 
+            first impressions of code quality. By measuring your immediate gut reactions, we aim to 
+            understand how visual patterns influence perceived quality before a line of code is even read. 
+            This data will be used exclusively for a <strong>Master's thesis</strong> on developer perception.
+          </p>
+        </div>
+
+        <p className="mt-10 text-base text-muted-foreground leading-relaxed max-w-2xl">
+          Follow each step below sequentially. <strong>You must view all sections</strong> to enable the 
+          participation button.
         </p>
       </div>
 
-      <Card className="border border-border">
+      <Card className="border border-border shadow-sm">
         <CardContent className="pt-6">
-          <Accordion type="single" collapsible defaultValue="step-1">
+          <Accordion 
+            type="single" 
+            collapsible 
+            defaultValue="step-1"
+            onValueChange={handleStepChange}
+          >
             {steps.map((step, index) => (
-              <AccordionItem key={step.id} value={step.id}>
-                <AccordionTrigger className="gap-4 text-left">
+              <AccordionItem key={step.id} value={step.id} className="border-b last:border-0">
+                <AccordionTrigger className="gap-4 text-left hover:no-underline py-5">
                   <div className="flex items-center gap-4">
-                    <span className="flex items-center justify-center size-8 rounded-md bg-secondary text-xs font-mono font-semibold text-muted-foreground shrink-0">
-                      {step.number}
+                    <span className={`flex items-center justify-center size-9 rounded-md text-sm font-mono font-semibold shrink-0 transition-colors duration-300 ${
+                      openedSteps.has(step.id) 
+                        ? "bg-emerald-100 text-emerald-700" 
+                        : "bg-secondary text-muted-foreground"
+                    }`}>
+                      {openedSteps.has(step.id) ? <CheckCircle2 className="size-5" /> : step.number}
                     </span>
-                    <span className="text-sm font-medium text-foreground">
+                    <span className={`text-lg font-semibold transition-colors ${
+                      openedSteps.has(step.id) ? "text-foreground" : "text-muted-foreground"
+                    }`}>
                       {step.title}
                     </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="ml-12 text-sm text-muted-foreground leading-relaxed">
+                  <div className="ml-14 text-base text-muted-foreground leading-relaxed pb-6">
                     {step.content}
                     {index === steps.length - 1 && (
-                      <p className="mt-3 text-foreground font-medium">
+                      <p className="mt-4 text-foreground font-medium">
                         That{"'"}s it. Thank you for participating.
                       </p>
                     )}
@@ -103,28 +121,34 @@ export function InstructionsPage() {
         </CardContent>
       </Card>
 
-      <div className="mt-8 rounded-lg bg-secondary p-4 flex items-start gap-3">
-        <Info className="size-5 text-accent shrink-0 mt-0.5" />
-        <div className="text-sm text-muted-foreground leading-relaxed">
-          <p className="font-medium text-foreground">A note on timing</p>
+      <div className="mt-10 p-6 rounded-lg bg-secondary/50 flex items-start gap-4 border border-border/50">
+        <Info className="size-6 text-blue-500 shrink-0 mt-0.5" />
+        <div className="text-base text-muted-foreground leading-relaxed">
+          <p className="font-bold text-lg text-foreground">A note on timing</p>
           <p className="mt-1">
-            The short exposure times are intentional. This study is specifically
-            interested in your gut reaction to code — not your ability to fully
-            analyse it. Do not worry if you feel you did not see enough. That
-            feeling is part of what we are measuring.
+            The short exposure times are intentional. Do not worry if you feel you did not see enough. 
+            That feeling is exactly what we are measuring.
           </p>
         </div>
       </div>
-      <div className="mt-8 flex justify-center">
+
+      <div className="mt-12 flex flex-col items-center gap-6">
         <Button 
           size="lg"
+          disabled={!allStepsRead}
           onClick={() => setPhase("COUNTDOWN")}
-          className="px-8">
-          Accept & Continue to Countdown
+          className="px-16 py-7 text-lg font-bold h-auto transition-all shadow-md"
+        >
+          {allStepsRead ? "Accept & Continue" : "Please read all steps"}
         </Button>
+        
+        {!allStepsRead && (
+          <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">
+            Progress: {openedSteps.size} / {steps.length} steps viewed
+          </p>
+        )}
       </div>
     </div>
-
-
-  )
+    
+  );
 }

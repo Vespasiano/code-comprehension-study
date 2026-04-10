@@ -83,13 +83,30 @@ export function QuestionsPage() {
   };
 
   if (isPractice) {
-    return (
-      <Card className="max-w-md mx-auto border-2 border-amber-500/20 shadow-xl">
-        <CardHeader><CardTitle className="text-amber-700">Practice Complete</CardTitle></CardHeader>
-        <CardContent><p className="text-sm text-muted-foreground">Ready to start? The real trials begin now.</p></CardContent>
-        <CardFooter className="flex flex-col gap-2">
-          <Button variant="outline" className="w-full" onClick={repeatPractice}>Repeat Practice</Button>
-          <Button className="w-full bg-slate-900" onClick={startRealExperiment}>Start Real Experiment</Button>
+return (
+      <Card className="max-w-lg mx-auto border-2 border-amber-500/20 shadow-xl">
+        <CardHeader>
+          <CardTitle className="text-2xl text-amber-700">Practice Complete</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-base text-muted-foreground leading-relaxed">
+            Ready to start? The real trials begin now.
+          </p>
+        </CardContent>
+        <CardFooter className="flex flex-col gap-3">
+          <Button 
+            variant="outline" 
+            className="w-full py-6 text-base" 
+            onClick={repeatPractice}
+          >
+            Repeat Practice
+          </Button>
+          <Button 
+            className="w-full bg-slate-900 py-6 text-base font-bold" 
+            onClick={startRealExperiment}
+          >
+            Start Real Experiment
+          </Button>
         </CardFooter>
       </Card>
     );

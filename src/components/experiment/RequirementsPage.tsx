@@ -20,7 +20,6 @@ import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
 import { useExperiment } from "@/hooks/use-experiment"
 
-
 const prerequisites = [
   {
     icon: Code2,
@@ -73,12 +72,12 @@ export function RequirementsPage() {
   const setPhase = useExperiment((state) => state.setPhase);
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="mb-10">
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground text-balance">
+    <div className="max-w-4xl mx-auto px-6">
+      <div className="mb-12">
+        <h2 className="text-3xl font-bold tracking-tight text-foreground text-balance">
           Experiment Prerequisites
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xl">
+        <p className="mt-4 text-base text-muted-foreground leading-relaxed max-w-2xl">
           Please review the following requirements before participating. Ensure
           you meet all criteria for valid data collection.
         </p>
@@ -87,25 +86,25 @@ export function RequirementsPage() {
       <section aria-labelledby="prerequisites-heading">
         <h3
           id="prerequisites-heading"
-          className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4"
+          className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6"
         >
           Participant Criteria
         </h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2">
           {prerequisites.map((item) => {
             const Icon = item.icon
             return (
-              <Card key={item.title} className="border border-border">
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center justify-center size-9 rounded-md bg-secondary">
-                      <Icon className="size-4 text-muted-foreground" />
+              <Card key={item.title} className="border border-border shadow-sm">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-center size-10 rounded-md bg-secondary shrink-0">
+                      <Icon className="size-5 text-muted-foreground" />
                     </div>
-                    <CardTitle className="text-sm">{item.title}</CardTitle>
+                    <CardTitle className="text-lg font-semibold">{item.title}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <CardDescription className="leading-relaxed">
+                  <CardDescription className="text-base leading-relaxed text-muted-foreground">
                     {item.description}
                   </CardDescription>
                 </CardContent>
@@ -115,29 +114,29 @@ export function RequirementsPage() {
         </div>
       </section>
 
-      <Separator className="my-10" />
+      <Separator className="my-12" />
 
       <section aria-labelledby="guidelines-heading">
         <h3
           id="guidelines-heading"
-          className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4"
+          className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6"
         >
           Study Guidelines
         </h3>
-        <div className="grid gap-4">
+        <div className="grid gap-6">
           {guidelines.map((item) => {
             const Icon = item.icon
             return (
-              <Card key={item.title} className="border border-border">
-                <CardContent className="flex items-start gap-4 pt-6">
-                  <div className="flex items-center justify-center size-9 shrink-0 rounded-md bg-secondary">
-                    <Icon className="size-4 text-muted-foreground" />
+              <Card key={item.title} className="border border-border shadow-sm">
+                <CardContent className="flex items-start gap-5 pt-6">
+                  <div className="flex items-center justify-center size-10 shrink-0 rounded-md bg-secondary">
+                    <Icon className="size-5 text-muted-foreground" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="text-lg font-semibold text-foreground">
                       {item.title}
                     </p>
-                    <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                    <p className="mt-2 text-base text-muted-foreground leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -148,23 +147,31 @@ export function RequirementsPage() {
         </div>
       </section>
 
-      <div className="mt-10 rounded-lg bg-secondary p-4 flex items-start gap-3">
-        <CheckCircle2 className="size-5 text-accent shrink-0 mt-0.5" />
-        <p className="text-sm text-muted-foreground leading-relaxed">
+      <div className="mt-12 rounded-lg bg-secondary/50 p-6 flex items-start gap-4 border border-border/50">
+        <CheckCircle2 className="size-6 text-emerald-600 shrink-0 mt-0.5" />
+        <p className="text-base text-muted-foreground leading-relaxed">
           By proceeding to the Instructions tab, you confirm that you meet the
           above requirements, are participating voluntarily, and consent to
           your anonymised responses being used for academic research.
         </p>
       </div>
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-12 flex justify-center pb-10">
         <Button 
           size="lg"
           onClick={() => setPhase("INSTRUCTIONS")}
-          className="px-8">
+          className="px-16 py-7 text-lg font-bold h-auto shadow-md transition-all">
           Accept & Continue to Instructions
         </Button>
       </div>
+            {process.env.NODE_ENV === "development" && (
+        <button 
+          onClick={() => setPhase("SUMMARY")}
+          className="fixed bottom-4 right-4 z-50 px-3 py-1 bg-red-500 text-white text-xs rounded opacity-50 hover:opacity-100"
+        >
+          DEBUG: Skip to Summary
+        </button>
+      )}
     </div>
   )
 }
