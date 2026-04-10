@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useExperiment } from "@/hooks/use-experiment";
 import { SNIPPETS, EXPOSURE_TIMES } from "@/lib/constants";
-import ReactDiffViewer, { DiffMethod } from "react-diff-viewer-next";
+import ReactDiffViewer, { DiffMethod } from "react-diff-viewer-continued";
 import Prism from "prismjs";
 
 import "prismjs/themes/prism.css";
@@ -34,7 +34,7 @@ export function FlashPage() {
   }, [isPractice, currentTrialIndex]);
 
   const syntaxHighlight = useMemo(() => (str: string) => {
-    if (!str) return str;
+    if (!str) return <span />;
     return (
       <span
         dangerouslySetInnerHTML={{
