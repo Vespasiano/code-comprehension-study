@@ -18,9 +18,12 @@ import {
 
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { useExperiment } from "@/hooks/use-experiment"
+import { useEffect, useState } from "react"
 
-const prerequisites = [
+
+const PREREQUISITES = [
   {
     icon: Code2,
     title: "Programming Experience",
@@ -47,7 +50,7 @@ const prerequisites = [
   },
 ]
 
-const guidelines = [
+const GUIDELINES = [
   {
     icon: ShieldCheck,
     title: "Anonymity Guaranteed",
@@ -70,41 +73,62 @@ const guidelines = [
 
 export function RequirementsPage() {
   const setPhase = useExperiment((state) => state.setPhase);
+  const [hasConsented, setHasConsented] = useState(false);
+  const [isWideEnough, setIsWideEnough] = useState(true);
+
+  useEffect(() => {
+    const checkWidth = () => {
+      setIsWideEnough(window.innerWidth >= 1024);
+    };
+    checkWidth();
+    window.addEventListener("resize", checkWidth);
+    return () => window.removeEventListener("resize", checkWidth);
+  }, []);
+
 
   return (
-    <div className="max-w-4xl mx-auto px-6">
+    <div className="max-w-4xl mx-auto px-6 py-10">
       <div className="mb-12">
-        <h2 className="text-3xl font-bold tracking-tight text-foreground text-balance">
+        <h2 className="text-3xl font-bold tracking-tight text-foreground">
           Experiment Prerequisites
         </h2>
-        <p className="mt-4 text-base text-muted-foreground leading-relaxed max-w-2xl">
+        <p className="mt-4 text-base text-muted-foreground max-w-2xl">
           Please review the following requirements before participating. Ensure
           you meet all criteria for valid data collection.
         </p>
       </div>
 
+      {/* Screen Width Warning */}
+      {!isWideEnough && (
+        <div className="mb-8 p-4 bg-amber-50 border border-amber-200 rounded-lg flex gap-3 text-amber-800">
+          <AlertTriangle className="size-5 shrink-0" />
+          <p className="text-sm font-medium">
+            Your screen is currently too narrow. Please use a desktop browser expanded to at least 1024px.
+          </p>
+        </div>
+      )}
+
       <section aria-labelledby="prerequisites-heading">
-        <h3
-          id="prerequisites-heading"
+        <h3 id="prerequisites-heading"
           className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6"
         >
           Participant Criteria
         </h3>
         <div className="grid gap-6 sm:grid-cols-2">
-          {prerequisites.map((item) => {
+          {PREREQUISITES.map((item) => {
             const Icon = item.icon
             return (
               <Card key={item.title} className="border border-border shadow-sm">
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-4">
-                    <div className="flex items-center justify-center size-10 rounded-md bg-secondary shrink-0">
+                    <div className="flex items-center justify-center size-10 rounded-md bg-secondary">
                       <Icon className="size-5 text-muted-foreground" />
                     </div>
                     <CardTitle className="text-lg font-semibold">{item.title}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <CardDescription className="text-base leading-relaxed text-muted-foreground">
+                  <CardDescription className="text-base text-muted-foreground">
                     {item.description}
                   </CardDescription>
                 </CardContent>
@@ -124,10 +148,10 @@ export function RequirementsPage() {
           Study Guidelines
         </h3>
         <div className="grid gap-6">
-          {guidelines.map((item) => {
+          {GUIDELINES.map((item) => {
             const Icon = item.icon
             return (
-              <Card key={item.title} className="border border-border shadow-sm">
+              <Card key={item.title} className="shadow-sm">
                 <CardContent className="flex items-start gap-5 pt-6">
                   <div className="flex items-center justify-center size-10 shrink-0 rounded-md bg-secondary">
                     <Icon className="size-5 text-muted-foreground" />
@@ -136,7 +160,7 @@ export function RequirementsPage() {
                     <p className="text-lg font-semibold text-foreground">
                       {item.title}
                     </p>
-                    <p className="mt-2 text-base text-muted-foreground leading-relaxed">
+                    <p className="mt-1 text-base text-muted-foreground">
                       {item.description}
                     </p>
                   </div>
@@ -146,6 +170,20 @@ export function RequirementsPage() {
           })}
         </div>
       </section>
+
+{/* 3. Explicit Consent Checkbox */}
+      <div className="mt-12 rounded-lg bg-secondary/30 p-6 border border-border flex items-start gap-4">
+        <Checkbox 
+          id="consent" 
+          checked={hasConsented} 
+          onCheckedChange={(val) => setHasConsented(!!val)}
+          className="mt-1"
+        />
+        <label htmlFor="consent" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
+          I confirm that I meet the above requirements, am participating voluntarily, 
+          and consent to my anonymized responses being used for academic research.
+        </label>
+      </div>
 
       <div className="mt-12 rounded-lg bg-secondary/50 p-6 flex items-start gap-4 border border-border/50">
         <CheckCircle2 className="size-6 text-emerald-600 shrink-0 mt-0.5" />
