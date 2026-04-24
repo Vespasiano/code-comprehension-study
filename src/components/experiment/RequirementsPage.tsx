@@ -43,7 +43,7 @@ const prerequisites = [
     icon: Clock,
     title: "Estimated Duration",
     description:
-      "The experiment takes approximately 10 to 15 minutes. It consists of a practice trial followed by 8 timed trials and cannot be paused once started.",
+      "The experiment takes approximately 10 to 15 minutes. It consists of a practice trial followed by 8 timed trials and you have to complete all trials to finish the survey.",
   },
 ]
 

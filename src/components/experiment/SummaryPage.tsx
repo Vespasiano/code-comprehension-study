@@ -24,7 +24,6 @@ export function SummaryPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Helper to generate the data object
   const getPayload = () => ({
     participantProfile: { experience, comments },
     results,
@@ -48,20 +47,19 @@ export function SummaryPage() {
     setIsSubmitting(true);
     
     try {
-      // 1. PLACEHOLDER FOR YOUR API CALL
-      /* await fetch('/api/results', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await(fetch("/api/results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(getPayload()),
-      }); 
-      */
+      }));
+     
 
-      // Simulate a small delay for better UX
+      if (!res.ok) throw new Error(`Server error: ${res.statusText}`);
       await new Promise((resolve) => setTimeout(resolve, 800));
       setIsSubmitted(true);
     } catch (error) {
       console.error("Submission failed", error);
-      alert("Something went wrong. Please try again.");
+      alert("The server is currently unavailable. Please click 'Download a copy' and send it to the researcher manually at up201906834@fe.up.pt");
     } finally {
       setIsSubmitting(false);
     }
@@ -82,16 +80,20 @@ export function SummaryPage() {
           </p>
         </div>
 
-        <div className="pt-10 flex flex-col gap-4 max-w-sm mx-auto">
-          <Button variant="outline" size="lg" onClick={handleDownload} className="py-6 text-base">
-            <Download className="mr-2 size-5" />
-            Download a copy (Optional)
-          </Button>
-          <Button variant="ghost" size="lg" onClick={reset} className="text-muted-foreground">
-            <RefreshCcw className="mr-2 size-4" />
-            Restart Experiment
-          </Button>
-        </div>
+        <Card className="bg-slate-50/50 border-dashed">
+          <CardContent className="pt-6 space-y-2">
+            <h3 className="font-semibold text-slate-900">Questions or interest in the results?</h3>
+            <p className="text-sm text-muted-foreground">
+              Feel free to reach out to the researcher:
+            </p>
+            <p className="font-medium text-primary">
+              <a href="mailto:up201906834@fe.up.pt" className="hover:underline">
+                up201906834@fe.up.pt
+              </a>
+            </p>
+          </CardContent>
+        </Card>
+
       </div>
     );
   }
@@ -166,6 +168,16 @@ export function SummaryPage() {
         >
           {isSubmitting ? "Submitting..." : "Submit My Results"}
           <Send className="ml-3 size-6" />
+        </Button>
+
+        <Button 
+          variant="outline" 
+          size="lg" 
+          onClick={handleDownload} 
+          className="w-full py-6 text-base border-2"
+        >
+          <Download className="mr-2 size-5" />
+          Download Backup (JSON)
         </Button>
         
         <p className="text-center text-sm text-muted-foreground px-10">
