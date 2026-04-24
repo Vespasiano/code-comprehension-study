@@ -3,6 +3,22 @@ export interface CodeSnippet {
   original: string;
   modified: string;
 }
+export const PRACTICE_SNIPPET: CodeSnippet = {
+  id: 'PRACTICE',
+  original: `function greet(user) {
+  if (user) {
+    return "Hello, " + user + "!";
+  } else {
+    return "Hello, guest!";
+  }
+}`,
+  modified: `function greetUser(name) {
+  if (!name) {
+    return "Hello, guest!";
+  }
+  return \`Hello, \${name}!\`;
+}`,
+};
 
 export const SNIPPETS: CodeSnippet[] = [
   {
@@ -150,5 +166,4 @@ function getOrderSummary(order) {
   },
 ];
 
-export const EXPOSURE_TIMES = [null, 5000, 2000, 1000];
-// export const EXPOSURE_TIMES = [null, null, null, null];
+export const EXPOSURE_TIMES = [null, 2000, 1500, 750];

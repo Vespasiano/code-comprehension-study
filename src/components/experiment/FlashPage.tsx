@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useExperiment } from "@/hooks/use-experiment";
-import { SNIPPETS, EXPOSURE_TIMES } from "@/lib/constants";
+import { PRACTICE_SNIPPET, SNIPPETS, EXPOSURE_TIMES } from "@/lib/constants";
 import ReactDiffViewer, { DiffMethod } from "react-diff-viewer-continued";
 import Prism from "prismjs";
 
@@ -20,10 +20,9 @@ export function FlashPage() {
   const { setPhase, currentTrialIndex, isPractice, randomizedOrder } = useExperiment();
   const [isVisible, setIsVisible] = useState(false);
   const isDiffTrial = !isPractice && currentTrialIndex >= 4;
-  // const isDiffTrial = true;
 
   const snippetData = useMemo(() => {
-    if (isPractice) return SNIPPETS[0];
+    if (isPractice) return PRACTICE_SNIPPET;
     const snippetIdx = randomizedOrder[currentTrialIndex % 4];
     return SNIPPETS[snippetIdx];
   }, [isPractice, currentTrialIndex, randomizedOrder]);

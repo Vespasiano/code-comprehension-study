@@ -25,7 +25,7 @@ const steps = [
     number: "02",
     title: "The Timing",
     content:
-      "Each snippet is shown for a fixed duration that varies across trials: some will flash for as little as 100ms, others for 500ms or 1500ms. One trial per phase has no time limit — you can take as long as you need and press 'Done Reviewing' when ready. You will not know the duration in advance, so stay focused from the moment the countdown ends.",
+      "Each code snippet or code diff will be shown for a specific duration in a fixed sequence: you will start with no time limit (take as long as you need and press 'Done Reviewing'), followed by trials of 2000ms, 1500ms, and finally 750ms.",
   },
   {
     id: "step-3",
@@ -46,7 +46,6 @@ const steps = [
 export function InstructionsPage() {
   const setPhase = useExperiment((state) => state.setPhase);
 
-  // Track progress: Step 1 is open by default.
   const [openedSteps, setOpenedSteps] = useState<Set<string>>(new Set(["step-1"]));
   
   const allStepsRead = openedSteps.size === steps.length;
