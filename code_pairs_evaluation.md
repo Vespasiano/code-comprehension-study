@@ -1,6 +1,6 @@
 # Code Pairs — CBM & Cognitive Complexity Evaluation
 
-## Pair 1 — Ugly → Neutral
+## Pair 1 — Ugly → Neutral 
 
 **Task:** Filter and sum prices from a product list, applying discounts.
 
@@ -44,19 +44,6 @@ function calculateTotal(items) {
   return total;
 }
 ```
-
-### Metric Evaluation
-
-| Metric | Original (Ugly) | Modified (Neutral) |
-|---|---|---|
-| Simplicity (SMM) | Low — 4 levels of nesting, many alignment points | Moderate — 2 levels max |
-| Number of Conditionals | 5 nested `if`s | 3, flatter |
-| Regularity | Low — inconsistent spacing, inline return | Moderate — consistent |
-| Naming (Textual) | `d`, `t`, `i`, `p`, `s` — pure antipatterns | `items`, `total`, `price`, `onSale` |
-| Cognitive Complexity | High (~15) — nesting increments +1 to +5 | Moderate (~6) — guard clause flattens nesting |
-| Magic Numbers | 3 (`0.85`, `100`, `0.9`) | Same 3 — retained in neutral |
-
-**Notes:** The ugly version triggers immediate visual *chaos* via deep nesting and cryptic single-letter names. The neutral version is readable but retains magic numbers and imperative style — not beautiful, just acceptable.
 
 ---
 
@@ -106,20 +93,6 @@ function calculateTotal(items) {
 }
 ```
 
-### Metric Evaluation
-
-| Metric | Original (Pretty) | Modified (Neutral) |
-|---|---|---|
-| Simplicity (SMM) | High — functional pipeline, minimal alignment points | Moderate — loop adds indentation levels |
-| Number of Conditionals | 1 (ternary in reduce) | 3 |
-| Comments Area | Present — JSDoc block | Absent |
-| Magic Numbers | None — all named constants | 3 magic numbers |
-| Regularity | High — consistent indentation, pipeline shape | Moderate |
-| Cognitive Complexity | Low (~2) — no breaks in linear flow, no nesting | Moderate (~6) |
-| Density | Low — blank lines and comment create breathing room | Higher — more dense |
-
-**Notes:** The pretty version scores high on Simplicity (few alignment points), Comments Area (JSDoc), and structural elegance (functional pipeline). Named constants eliminate magic numbers, directly addressing what the CBM paper flags as structural antipatterns. The neutral degradation removes these signals one by one.
-
 ---
 
 ## Pair 3 — Neutral → Ugly
@@ -165,19 +138,6 @@ function validateUser(u) {
   return r;
 }
 ```
-
-### Metric Evaluation
-
-| Metric | Original (Neutral) | Modified (Ugly) |
-|---|---|---|
-| Simplicity (SMM) | Moderate — 3 flat guard clauses, few alignment points | Very low — 5 levels of nesting, maximum alignment points |
-| Number of Conditionals | 3 | 5 |
-| Regularity | Moderate — consistent spacing | Very low — inline braces, missing spaces, collapsed lines |
-| Naming (Textual) | `user`, `error`, `valid` | `u`, `r` — linguistic antipatterns |
-| Cognitive Complexity | Low (~3) — early returns flatten structure entirely | Very high (~15) — each nesting level adds penalty, no early exits |
-| Density | Low | High — collapsed lines, no whitespace |
-
-**Notes:** This is the most diagnostically important pair for the experiment. The structural logic is identical — same inputs, same outputs — but the ugly version maximises visual *chaos* as identified by Shamsolhodaei et al.'s *Chaotic* rejection pattern. The 5-level nesting is the primary Cognitive Complexity driver. The collapsed spacing and single-letter names compound extraneous cognitive load, directly mirroring Fakhoury et al.'s linguistic antipatterns.
 
 ---
 
@@ -228,36 +188,3 @@ function getOrderSummary(order) {
   ].join("\n");
 }
 ```
-
-### Metric Evaluation
-
-| Metric | Original (Neutral) | Modified (Pretty) |
-|---|---|---|
-| Simplicity (SMM) | Moderate — index-based loop adds alignment points | High — no loop variable, no index, minimal alignment points |
-| Number of Conditionals | 1 `if` | 1 ternary (same logic, less visual weight) |
-| Comments Area | None | JSDoc block present |
-| Regularity | Moderate — string concatenation is visually irregular | High — consistent template literals, array join pattern |
-| Balance / Symmetry | Low — uneven line lengths, mixed styles | Higher — consistent line widths in the array block |
-| Cognitive Complexity | Moderate (~4) — loop + conditional | Low (~2) — reduce replaces loop, ternary is inline |
-| Naming | `total` and `summary` reused mutably | `subtotal` and `total` separated — single responsibility per variable |
-
-**Notes:** The neutral→pretty transformation showcases what Maikantis et al. describe as the *first-look* visual improvement. Viewed as a *shape*, the pretty version has a cleaner silhouette: the JSDoc creates breathing room at the top, the `reduce` collapses the loop into two lines, and the array join produces a visually symmetric block. Cognitive Complexity drops because there are no loop-break structures — the functional pipeline is a single linear expression.
-
----
-
-## Summary Table
-
-| Pair | Direction | Key CBM Driver | Key CC Driver |
-|---|---|---|---|
-| 1 | Ugly → Neutral | Naming antipatterns + 4-level nesting | Nesting increments (+1 to +5) |
-| 2 | Pretty → Neutral | Loss of named constants + comments + functional shape | Introduction of loop + extra conditionals |
-| 3 | Neutral → Ugly | Collapsed spacing + 5-level nesting replacing guard clauses | Maximum nesting penalty, no early exits |
-| 4 | Neutral → Pretty | JSDoc + reduce replacing loop + symmetric array block | Elimination of loop structure entirely |
-
----
-
-## Design Rationale
-
-These pairs are designed so that the visual *silhouette* of the code changes measurably between original and modified — which is precisely what the experiment tests: whether participants' **System 1 first-look impression** tracks these objective CBM and Cognitive Complexity signals.
-
-Pairs 1 and 4 anchor the two ends of the spectrum (ugly and pretty as the *starting* state), while Pairs 2 and 3 test the **anchoring direction** — whether a positive or negative initial impression persists when the code is degraded or improved respectively. All four pairs use **functionally equivalent logic** to isolate the aesthetic signal from the semantic content, following the same methodology as Maikantis et al.'s 20-chunk study.
